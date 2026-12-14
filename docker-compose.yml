@@ -1,0 +1,37 @@
+services:
+  app:
+    image: angelblessy13/taskflow:1.0
+    container_name: taskflow-app
+    ports:
+      - "8085:3000"
+    environment:
+      MONGO_URL: mongodb://mongodb:27017
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - taskflow-network
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: taskflow-mongodb
+    volumes:
+      - taskflow-data:/data/db
+    networks:
+      - taskflow-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+networks:
+  taskflow-network:
+    name: taskflow-network
+    driver: bridge
+
+volumes:
+  taskflow-data:
+    name: taskflow-data
